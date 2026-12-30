@@ -48,7 +48,14 @@ const program = Effect.scoped(
   Effect.gen(function* () {
     yield* Effect.acquireRelease(Effect.sync(startModelsAutoRefresh), () => Effect.sync(stopModelsAutoRefresh))
     const running = yield* ServerProcess.start(
-      { hostname, port, password, app: { name: "skycode", version: MOROW_VERSION }, models: { fetch: false } },
+      {
+        hostname,
+        port,
+        password,
+        app: { name: "skycode", version: MOROW_VERSION },
+        database: { path: name === "service-local.json" ? "skycode-engine-local.sqlite" : "skycode-engine.sqlite" },
+        models: { fetch: false },
+      },
       {
         onListen: (address) =>
           Effect.tryPromise(async () => {

@@ -1,0 +1,90 @@
+name: SkyCode Engine Persistence
+
+on:
+  push:
+    paths:
+      - "packages/engine/**"
+      - ".github/workflows/skycode-engine-persistence.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  restart:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version: "1.4.4"
+      - run: bun install --frozen-lockfile
+      - run: bun run build:engine
+      - name: Restore a session after restarting the compiled engine
+        run: |
+          python3 - <<'PY'
+          import base64
+          import contextlib
+          import json
+          import os
+          from pathlib import Path
+          import subprocess
+          import tempfile
+          import time
+          import urllib.error
+          import urllib.request
+
+          engine = Path("packages/engine/dist/skycode-engine").resolve()
+
+          def request(registration, endpoint, payload=None):
+              auth = base64.b64encode(("opencode:" + registration["password"]).encode()).decode()
+              req = urllib.request.Request(
+                  registration["url"] + endpoint,
+                  data=None if payload is None else json.dumps(payload).encode(),
+                  headers={"Authorization": "Basic " + auth, "Content-Type": "application/json"},
+              )
+              with urllib.request.urlopen(req, timeout=5) as response:
+                  return json.load(response)
+
+          @contextlib.contextmanager
+          def running(home):
+              registration_path = home / ".skycode/state/service.json"
+              env = dict(os.environ, RUNE_DIRS_ROOT=str(home), SKYCODE_ENGINE_CHANNEL="release")
+              proc = subprocess.Popen([engine, "--port", "0"], cwd=home, env=env)
+              try:
+                  for _ in range(120):
+                      assert proc.poll() is None, f"Engine exited with {proc.returncode}"
+                      if registration_path.is_file():
+                          registration = json.loads(registration_path.read_text())
+                          if registration["pid"] == proc.pid:
+                              try:
+                                  request(registration, "/api/session?limit=1")
+                              except urllib.error.URLError as error:
+                                  if isinstance(error, urllib.error.HTTPError) and error.code not in (502, 503):
+                                      raise
+                              else:
+                                  break
+                      time.sleep(0.5)
+                  else:
+                      raise RuntimeError("Engine did not become ready")
+                  yield registration
+              finally:
+                  if proc.poll() is None:
+                      proc.terminate()
+                      try:
+                          proc.wait(timeout=15)
+                      except subprocess.TimeoutExpired:
+                          proc.kill()
+                          proc.wait()
+
+          with tempfile.TemporaryDirectory() as temp:
+              home = Path(temp)
+              with running(home) as first:
+                  session = request(first, "/api/session", {"title": "Persistence check"})["data"]
+              with running(home) as second:
+                  restored = request(second, "/api/session/" + session["id"])["data"]
+                  assert restored["title"] == session["title"]
+              assert (home / ".skycode/data/skycode-engine.sqlite").is_file()
+              print("Session survived the engine restart")
+          PY
