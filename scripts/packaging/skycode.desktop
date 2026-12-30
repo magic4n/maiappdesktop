@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=SkyCode
+Comment=Desktop coding agent powered by morowAI
+Exec=skycode %u
+Icon=ai.morow.skycode
+Terminal=false
+Categories=Development;IDE;
+MimeType=x-scheme-handler/skycode;

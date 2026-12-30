@@ -1,0 +1,20 @@
+{
+  "name": "@skycode/engine",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Internal headless local agent engine sidecar for SkyCode Desktop (morowAI only)",
+  "scripts": {
+    "start": "bun run src/index.ts",
+    "build": "bun run script/build.ts",
+    "typecheck": "bun check --no-script"
+  },
+  "dependencies": {
+    "@effect/platform-node": "catalog:",
+    "@opencode/core": "workspace:*",
+    "@opencode/server": "workspace:*",
+    "@opencode/util": "workspace:*",
+    "effect": "catalog:"
+  }
+}

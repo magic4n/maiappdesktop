@@ -1,0 +1,20 @@
+{
+  "layers": [
+    "fill",
+    "official",
+    "intl",
+    "rune"
+  ],
+  "locales": [
+    {
+      "id": "en",
+      "tag": "en",
+      "label": "English"
+    },
+    {
+      "id": "ru",
+      "tag": "ru",
+      "label": "Русский"
+    }
+  ]
+}

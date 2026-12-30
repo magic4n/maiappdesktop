@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect x="0" y="0" width="512" height="512" fill="#0B0E14"/>
+  <rect x="16" y="16" width="480" height="480" fill="none" stroke="#1E293B" stroke-width="8"/>
+  <!-- Outer strict square accent frame -->
+  <rect x="64" y="64" width="384" height="384" fill="#111622" stroke="#38BDF8" stroke-width="12"/>
+  <!-- Geometric SC monogram with code bracket geometry -->
+  <path d="M136 168 H240 V200 H168 V240 H240 V344 H136 V312 H208 V272 H136 Z" fill="#38BDF8"/>
+  <path d="M272 168 H376 V200 H304 V312 H376 V344 H272 Z" fill="#E5E7EB"/>
+  <!-- Sky-blue terminal cursor bar -->
+  <rect x="336" y="232" width="40" height="48" fill="#0EA5E9"/>
+</svg>
