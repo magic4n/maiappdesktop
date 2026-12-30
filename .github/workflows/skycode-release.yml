@@ -14,6 +14,7 @@ on:
         default: all
         options:
           - all
+          - missing
           - windows-x64
           - linux-amd64
           - macos-x64
@@ -69,10 +70,19 @@ jobs:
             gh release create "$tag" --draft --verify-tag --title "SkyCode $version" --notes "SkyCode desktop builds."
           fi
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
-          import json, os
+          import json, os, subprocess
           runners = {"linux-amd64": "ubuntu-24.04", "windows-x64": "windows-2022", "macos-x64": "macos-15-intel", "macos-arm64": "macos-15"}
+          required = {"linux-amd64": ["deb"], "windows-x64": ["exe", "zip"], "macos-x64": ["dmg", "zip"], "macos-arm64": ["dmg", "zip"]}
           selected = os.environ["TARGET_FILTER"]
-          print("matrix=" + json.dumps({"include": [{"target": t, "runner": r} for t, r in runners.items() if selected in ("all", t)]}, separators=(",", ":")))
+          targets = [t for t in runners if selected in ("all", t)]
+          if selected == "missing":
+              assets = json.loads(subprocess.check_output(["gh", "release", "view", os.environ["REQUESTED_TAG"], "--json", "assets"], text=True))["assets"]
+              names = {asset["name"] for asset in assets}
+              version = os.environ["REQUESTED_TAG"][1:]
+              targets = [t for t in runners if any(f"SkyCode-{version}-{t}.{ext}" not in names for ext in required[t])]
+          if not targets:
+              raise SystemExit("No missing packages to build")
+          print("matrix=" + json.dumps({"include": [{"target": t, "runner": runners[t]} for t in targets]}, separators=(",", ":")))
           PY
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
