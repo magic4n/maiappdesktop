@@ -103,14 +103,11 @@ APPRUN
     fi
     ;;
   windows-x64)
-    mkdir -p "$payload"
-    cp "$desktop" "$engine" "$root/LICENSE" "$root/packages/desktop/THIRD_PARTY_NOTICES.md" "$payload/"
-    cp -R "$root/packages/komputer" "$payload/komputer"
-    (cd "$payload" && zip -q -r "$prefix.zip" skycode.exe skycode-engine.exe LICENSE THIRD_PARTY_NOTICES.md komputer)
-    if command -v cygpath >/dev/null; then
-      makensis "-DOUTPUT=$(cygpath -w "$prefix.exe")" "-DPAYLOAD=$(cygpath -w "$payload")" "-DICON=$(cygpath -w "$assets/icon.ico")" "$(cygpath -w "$root/scripts/packaging/windows.nsi")"
+    if [[ "${SKYCODE_WINDOWS_STAGE_ONLY:-0}" == 1 ]]; then
+      install -m755 "$desktop" "$destination/skycode.exe"
+      install -m755 "$engine" "$destination/skycode-engine.exe"
     else
-      makensis "-DOUTPUT=$prefix.exe" "-DPAYLOAD=$payload" "-DICON=$assets/icon.ico" "$root/scripts/packaging/windows.nsi"
+      bash "$root/scripts/packaging/windows-package.sh" "$desktop" "$engine" "$prefix"
     fi
     ;;
   macos-*)

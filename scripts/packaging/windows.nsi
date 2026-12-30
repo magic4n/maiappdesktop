@@ -1,4 +1,5 @@
 Unicode true
+!cd "${PAYLOAD}"
 !include "MUI2.nsh"
 
 Name "SkyCode"
@@ -19,11 +20,11 @@ UninstallIcon "${ICON}"
 Section "SkyCode"
   SetRegView 64
   SetOutPath "$INSTDIR"
-  File "${PAYLOAD}/skycode.exe"
-  File "${PAYLOAD}/skycode-engine.exe"
-  File /r "${PAYLOAD}/komputer"
-  File "${PAYLOAD}/LICENSE"
-  File "${PAYLOAD}/THIRD_PARTY_NOTICES.md"
+  File "skycode.exe"
+  File "skycode-engine.exe"
+  File /r "komputer"
+  File "LICENSE"
+  File "THIRD_PARTY_NOTICES.md"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
   CreateShortcut "$SMPROGRAMS\SkyCode.lnk" "$INSTDIR\skycode.exe"
   WriteRegStr HKCU "Software\SkyCode" "InstallDir" "$INSTDIR"
