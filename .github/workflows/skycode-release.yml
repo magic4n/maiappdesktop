@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag matching the engine version (for example v1.0.0)"
+        description: "Release tag matching the engine version (for example v1.0.1)"
         required: true
-        default: "v1.0.0"
+        default: "v1.0.1"
         type: string
       target:
         description: "Build all platforms or repair one platform in the existing draft"
@@ -203,6 +203,19 @@ jobs:
           version=$(python3 -c 'import json; print(json.load(open("packages/engine/package.json"))["version"])')
           mkdir -p "$temp/skycode-release"
           bash scripts/packaging/windows-package.sh "$temp/windows-binaries/skycode.exe" "$temp/windows-binaries/skycode-engine.exe" "$temp/skycode-release/SkyCode-$version-windows-x64"
+      - name: Verify installed Windows runtime
+        if: runner.os == 'Windows'
+        shell: powershell
+        env:
+          TAG: ${{ needs.prepare.outputs.tag }}
+        run: |
+          $version = $env:TAG.Substring(1)
+          $installer = Join-Path $env:RUNNER_TEMP "skycode-release\SkyCode-$version-windows-x64.exe"
+          $installDir = Join-Path $env:RUNNER_TEMP "SkyCode installed test"
+          $process = Start-Process -FilePath $installer -ArgumentList "/S /D=$installDir" -Wait -PassThru
+          if ($process.ExitCode -ne 0) { throw "Installer exited with $($process.ExitCode)" }
+          & (Join-Path $installDir "skycode-engine.exe") --komputer-check
+          if ($LASTEXITCODE -ne 0) { throw "Installed Kompukter runtime check failed" }
       - name: Upload directly to draft release
         shell: bash
         env:

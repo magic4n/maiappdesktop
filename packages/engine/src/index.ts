@@ -14,6 +14,15 @@ if (args[0] === "--komputer-prepare") {
   await import(pathToFileURL(path.join(args[1], "prepare.mjs")).href)
   process.exit(0)
 }
+if (args[0] === "--komputer-check") {
+  const { KompukterTool } = await import("@opencode/core/tool/plugin/kompukter")
+  const api = await KompukterTool.bridge()
+  if (!api.tools.TOOLS.some((tool) => tool.name === "computer_ready")) {
+    throw new Error("Kompukter runtime is missing computer_ready")
+  }
+  console.log("Kompukter runtime loaded")
+  process.exit(0)
+}
 if (args.includes("--version")) {
   console.log(MOROW_VERSION)
   process.exit(0)

@@ -139,6 +139,7 @@ PYPLIST
     if [[ "$(uname -s)" == Darwin ]]; then
       codesign --force --sign - "$app/Contents/Resources/skycode-engine"
       codesign --force --sign - "$app"
+      "$app/Contents/Resources/skycode-engine" --komputer-check
       hdiutil create -ov -format UDZO -volname SkyCode -srcfolder "$payload" "$prefix.dmg"
     else
       rcodesign sign "$app/Contents/Resources/skycode-engine"

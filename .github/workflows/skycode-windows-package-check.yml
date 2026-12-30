@@ -31,3 +31,13 @@ jobs:
           bash scripts/packaging/windows-package.sh "$temp/desktop.exe" "$temp/engine.exe" "$temp/smoke"
           test -s "$temp/smoke.exe"
           test -s "$temp/smoke.zip"
+      - name: Verify installed runtime layout
+        shell: powershell
+        run: |
+          $installer = Join-Path $env:RUNNER_TEMP "smoke.exe"
+          $installDir = Join-Path $env:RUNNER_TEMP "SkyCode installed smoke test"
+          $process = Start-Process -FilePath $installer -ArgumentList "/S /D=$installDir" -Wait -PassThru
+          if ($process.ExitCode -ne 0) { throw "Installer exited with $($process.ExitCode)" }
+          foreach ($file in @("skycode-engine.exe", "komputer\prepare.mjs", "komputer\server\runtime.mjs")) {
+            if (!(Test-Path -LiteralPath (Join-Path $installDir $file) -PathType Leaf)) { throw "Installer omitted $file" }
+          }

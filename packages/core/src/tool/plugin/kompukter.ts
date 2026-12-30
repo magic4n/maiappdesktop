@@ -42,7 +42,7 @@ function rootDirectory() {
   ].find((candidate) => existsSync(path.join(candidate, "server", "runtime.mjs")))
 }
 
-async function bridge(): Promise<Bridge> {
+export async function bridge(): Promise<Bridge> {
   const root = rootDirectory()
   if (!root) throw new Error("Kompukter runtime is missing from this installation.")
   const runtime = await import(pathToFileURL(path.join(root, "server", "runtime.mjs")).href)
