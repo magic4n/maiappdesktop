@@ -710,6 +710,14 @@ fn ensure_service(mode: ConnectMode, policy: VersionPolicy, disposed: &AtomicBoo
         shell_env::apply_saved_service_env(&mut env, saved);
     }
 
+    // The staged engine runs outside the install directory, where Kompukter is shipped.
+    if resolved.staged_binary.is_some()
+        && let Some(bundled) = cli::find_bundled_cli(isolated)
+        && let Some(directory) = bundled.parent()
+    {
+        env.insert("SKYCODE_KOMPUTER_RUNTIME".into(), directory.join("komputer").to_string_lossy().into_owned());
+    }
+
     let bundled_version = if reuse || !resolved.bundled { None } else { resolved.version.clone() };
     let version = match policy {
         VersionPolicy::Standard => {

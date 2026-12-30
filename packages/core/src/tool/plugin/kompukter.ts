@@ -36,10 +36,11 @@ let preparing: { session: string; promise: Promise<void> } | undefined
 
 function rootDirectory() {
   return [
+    process.env.SKYCODE_KOMPUTER_RUNTIME,
     path.join(path.dirname(process.execPath), "komputer"),
     path.resolve(path.dirname(process.execPath), "../../komputer"),
     fileURLToPath(new URL("../../../../komputer", import.meta.url)),
-  ].find((candidate) => existsSync(path.join(candidate, "server", "runtime.mjs")))
+  ].find((candidate) => candidate && path.isAbsolute(candidate) && existsSync(path.join(candidate, "server", "runtime.mjs")))
 }
 
 export async function bridge(): Promise<Bridge> {

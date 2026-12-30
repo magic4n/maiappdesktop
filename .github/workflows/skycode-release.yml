@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag matching the engine version (for example v1.0.1)"
+        description: "Release tag matching the engine version (for example v1.0.2)"
         required: true
-        default: "v1.0.1"
+        default: "v1.0.2"
         type: string
       target:
         description: "Build all platforms or repair one platform in the existing draft"
@@ -214,7 +214,9 @@ jobs:
           $installDir = Join-Path $env:RUNNER_TEMP "SkyCode installed test"
           $process = Start-Process -FilePath $installer -ArgumentList "/S /D=$installDir" -Wait -PassThru
           if ($process.ExitCode -ne 0) { throw "Installer exited with $($process.ExitCode)" }
-          & (Join-Path $installDir "skycode-engine.exe") --komputer-check
+          $env:SKYCODE_KOMPUTER_RUNTIME = Join-Path $installDir "komputer"
+          $stagedEngine = Join-Path $env:RUNNER_TEMP "windows-binaries\skycode-engine.exe"
+          & $stagedEngine --komputer-check
           if ($LASTEXITCODE -ne 0) { throw "Installed Kompukter runtime check failed" }
       - name: Upload directly to draft release
         shell: bash

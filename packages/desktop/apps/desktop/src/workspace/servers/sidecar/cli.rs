@@ -360,7 +360,7 @@ fn resolve_uncached(env: &BTreeMap<String, String>, isolated: bool) -> Result<Re
     Err(ERR_CLI_NOT_FOUND.into())
 }
 
-fn find_bundled_cli(_isolated: bool) -> Option<PathBuf> {
+pub(super) fn find_bundled_cli(_isolated: bool) -> Option<PathBuf> {
     let exe = std::env::current_exe().ok()?;
     let exe_dir = exe.parent()?;
     let name = executable_name();
